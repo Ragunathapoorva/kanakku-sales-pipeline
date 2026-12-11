@@ -1,4 +1,5 @@
 # Kanakku – Sales Data Pipeline
+<img width="1906" height="896" alt="Screenshot 2026-12-11 174140" src="https://github.com/user-attachments/assets/5327b47d-ba1e-4b73-8c6d-5177849f8b38" />
 
 
 **An End-to-End Data Engineering Project for Sales Data Validation, Transformation, and Analytics**
