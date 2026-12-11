@@ -1,0 +1,46 @@
+venv/
+node_modules/
+__pycache__/
+*.db
+report.xlsx
+.env
+
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Node dependencies
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files (local)
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated reports
+report.xlsx
+*.log
+
+# Build outputs
+dist/
+build/
+.next/
+.vercel/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
