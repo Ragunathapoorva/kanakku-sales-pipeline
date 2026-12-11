@@ -1,0 +1,13 @@
+transaction_id,transaction_date,customer_name,product,quantity,unit_price
+T001,2026-12-01,Ravi,Laptop,2,45000
+T002,2026-12-01,Arun,Mouse,5,500
+T003,2026-12-02,Meena,Keyboard,3,1200
+T004,2026-12-02,,Monitor,2,8500
+T005,2026-12-03,Kumar,Laptop,1,45000
+T006,2026-12-03,Ravi,Mouse,4,500
+T006,2026-12-03,Ravi,Mouse,4,500
+T007,2026-12-04,Divya,Keyboard,2,1200
+T008,2026-12-04,Arun,Monitor,1,8500
+T009,invalid_date,Meena,Mouse,3,500
+T010,2026-12-05,Suresh,Laptop,0,45000
+T011,2026-12-05,Anu,Keyboard,2,1200

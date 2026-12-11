@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanakku: messy sales, sorted</title>
+<meta name="claude:search" content="A sales data website: upload a CSV or Excel file, see bad and duplicate rows, a chart dashboard, pivot table, SQL workbench and AI chat. White, friendly pages with story cards that show the SQL behind each number.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12261f;--blue:#0b6e4f;--soft:#eef7f2;--ok:#087a4d;--bad:#c92a3b;--line:#dde2f0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 20px 64px}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,8vw,4.6rem);margin:24px 0 12px}h2{margin:48px 0 12px}
+button,.btn{font:600 1rem Figtree,system-ui;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:99px;padding:10px 20px;cursor:pointer;display:inline-block}
+button.alt,.btn.alt{background:#fff;color:var(--blue)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#drop{border:2px dashed var(--blue);background:var(--soft);border-radius:24px;padding:28px;margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#drop.over{background:#d5ecdf}
+.story{border:2px solid var(--ink);border-radius:28px;min-height:340px;padding:28px;box-shadow:10px 10px 0 var(--soft);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.big{font-size:clamp(2.6rem,11vw,5.5rem);font-weight:800;color:var(--blue);overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre{background:var(--soft);padding:14px;border-radius:12px;overflow-x:auto;font-size:.85rem;margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+input[type=text]{flex:1;min-width:200px;font:inherit;padding:11px 16px;border:2px solid var(--line);border-radius:99px}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}nav a{color:var(--ink);text-decoration:none;font-weight:600;margin-left:16px}
+.logo{display:flex;align-items:center;gap:8px;font:800 1.3rem 'Bricolage Grotesque',sans-serif}
+.hero{text-align:center;padding:40px 16px;margin-top:20px;border-radius:32px;background:linear-gradient(var(--soft),#fff)}
+.feed{max-width:420px;margin:24px auto 0;text-align:left}.feed p,.grid>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:8px 0}.feed b{float:right;color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.grid h3{margin:0 0 4px}.grid p{margin:0}
+.bar{margin:10px 0}.bar i{display:block;height:14px;border-radius:99px;background:var(--blue)}
+#ai{position:fixed;right:16px;bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;text-align:right}#ai summary{list-style:none;display:inline-block;background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;cursor:pointer}
+.chat{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:16px;width:min(380px,calc(100vw - 32px));max-height:65vh;overflow:auto;margin-bottom:8px}
+.contact input,.contact textarea{display:block;width:100%;max-width:480px;margin:8px 0;font:inherit;padding:11px 16px;border:2px solid var(--line);border-radius:14px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:#fff;z-index:4;padding:10px 0;border-bottom:1px solid var(--line)}
+section .grid h3+.big{font-size:1.8rem}select,textarea{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;max-width:100%}textarea{width:100%}
+body.data .empty{display:none}svg.line{width:100%;height:auto}.donut{width:180px;height:180px;border-radius:50%}
+.hero h1{max-width:13ch;margin-inline:auto}.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px;text-align:left}.ba div{background:#fff;border-radius:18px;padding:14px 18px;border:2px solid var(--line)}.ba div+div{border-color:var(--ink);box-shadow:6px 6px 0 #ffc233}.ba p{margin:4px 0}.ba s{color:var(--bad)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0 60px}footer a,#contact a{color:var(--blue)}
+#lang{background:var(--blue);color:#fff;border:2px solid var(--blue);border-radius:99px;padding:8px 16px;margin-left:16px;font:600 1rem Figtree,system-ui;cursor:pointer}#lang option{background:#fff;color:var(--ink)}
+</style></head><body><main>
+<nav><span class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#0b6e4f"/><path d="M20 6C26 6 24 16 34 20C24 24 26 34 20 34C14 34 16 24 6 20C16 16 14 6 20 6Z" fill="none" stroke="#fff" stroke-width="2.4"/><g fill="#ffc233"><circle cx="20" cy="20" r="3.5"/><circle cx="10" cy="10" r="2.2"/><circle cx="30" cy="10" r="2.2"/><circle cx="10" cy="30" r="2.2"/><circle cx="30" cy="30" r="2.2"/></g></svg>Kanakku</span><span><a href="#home">Home</a><a href="#data">Upload</a><a href="#dash">Dashboard</a><a href="#studio">Studio</a><a href="#pivot">Analyse</a><a href="#errors">Errors</a><a href="#contact">Contact</a> <select id="lang" aria-label="Language"><option value="0">🌐 English</option><option value="1">🌐 தமிழ்</option><option value="2">🌐 മലയാളം</option><option value="3">🌐 हिन्दी</option><option value="4">🌐 ಕನ್ನಡ</option><option value="5">🌐 తెలుగు</option></select></span></nav>
+<section data-p="home"><div class="hero"><h1>Your sales file is messy. That’s okay.</h1>
+<p>Drop it here. Kanakku tidies it up, tells you what it fixed, and shows where your money came from.</p>
+<a class="btn" href="#data">Check my sales file</a>
+<div class="ba"><div><strong>What you upload</strong><p><s>T006, Ravi, Mouse (twice)</s></p><p><s>T009, invalid_date</s></p><p><s>T010, quantity 0</s></p></div><div><strong>What you get back</strong><p>9 clean sales</p><p>₹1,73,400 revenue</p><p>3 problems, each explained</p></div></div><p>Example from our sample file.</p></div>
+</section><section data-p="data">
+<div id="drop">
+  <label class="btn" for="file">Choose CSV or Excel</label><input id="file" type="file" accept=".csv,.xlsx" hidden>
+  <button class="alt" id="demo">Try sample data</button>
+  <button class="alt" id="dl" hidden>Download sample CSV</button>
+  <span>or drag a file here. Your file stays in this browser.</span>
+</div>
+<p id="msg" role="status"></p>
+<div id="out" hidden>
+  <h2>Your data story</h2>
+  <div class="story" id="story" aria-live="polite"></div>
+  <div class="row" style="margin-top:20px"><button class="alt" id="prev">Back</button><button id="next">Next card</button><button class="alt" id="proof">Show SQL proof</button><button class="alt" id="save">Save card as image</button><span id="count"></span></div>
+  <pre id="sql" hidden></pre>
+  </div></section>
+<section data-p="dash"><h2>Dashboard</h2><p class="empty"><a href="#data">Upload a file</a> to see charts.</p><div class="grid" id="kpi"></div><h2>Daily sales trend</h2><div id="trend"></div><h2>Revenue by product</h2><div id="bars"></div><h2>Product share</h2><div class="row" id="share"></div><h2>Revenue by customer</h2><div id="cust"></div><p><button id="xl">Export Excel report</button></p></section>
+<section data-p="studio"><h2>What changed?</h2><p class="empty"><a href="#data">Upload a file</a> first.</p><p>Period <select id="per" aria-label="Period"></select></p><div class="story" style="min-height:0" id="why2"></div><div id="moved"></div><h2>Ask for any chart</h2><p>Type in Tamil, English, Tanglish or your own language.</p><div class="row"><input type="text" id="cq" aria-label="Chart request" placeholder="Product wise sales kaatu"><button id="cgo">Make chart</button></div><p id="cmsg2" role="status"></p><div id="cout"></div></section>
+<section data-p="pivot"><h2>Pivot table</h2><p>Darker cells are bigger. Click a number to see its share.</p><p><button class="alt" id="px">Download this pivot as Excel</button></p><p id="cell" role="status"></p><p class="empty"><a href="#data">Upload a file</a> first.</p><div class="row">Rows <select id="pr"></select> Columns <select id="pc"></select> Value <select id="pv"><option>total_revenue</option><option>quantity</option></select> <select id="pa" aria-label="Summary"><option>SUM</option><option>AVG</option><option>COUNT</option></select></div><div class="scroll" id="pt"></div><h2>SQL workbench</h2><textarea id="wq" rows="3" aria-label="SQL query">SELECT product, SUM(quantity) AS units FROM sales GROUP BY product</textarea><p><button id="wr">Run query</button></p><div class="scroll" id="wo"></div></section>
+<section data-p="errors"><h2>Errors and duplicates</h2><p class="empty"><a href="#data">Upload a file</a> to check it.</p><div id="why"></div><div class="scroll" id="rej"></div></section>
+<section data-p="home"><h2>What is Kanakku?</h2><p>Kanakku checks your sales file, removes mistakes and shows your business in simple charts. You don’t need to know Excel formulas or coding.</p><p>We built it because one repeated or broken row can make your total wrong, and a wrong total leads to a wrong decision.</p>
+<h2>Who is it for?</h2><div class="grid"><div><h3>Shop owner</h3><p>See which product earns the most and decide what to stock.</p></div><div><h3>Online seller</h3><p>Export your orders, use our column names, and check sales by product and day.</p></div><div><h3>Office staff</h3><p>Clean the file once and download an Excel report for your manager.</p></div><div><h3>IT person</h3><p>Check the SQL behind the numbers and connect the Python backend.</p></div></div>
+<h2>Finish your work in 4 steps</h2><div class="grid"><div><h3>Prepare the file</h3><p>Keep these columns: transaction_id, transaction_date, customer_name, product, quantity, unit_price.</p></div><div><h3>Upload it</h3><p>Open the Upload page and choose your CSV or Excel file.</p></div><div><h3>Fix mistakes</h3><p>Open the Errors page. Correct those lines in your file and upload again.</p></div><div><h3>Share the result</h3><p>Download the Excel report from the Dashboard page.</p></div></div>
+<h2>For technical people</h2><p>Your file is read in the browser, validated, and loaded into a SQLite table. Charts and pivot tables are SQL queries on that table. The separate backend does the same job with Python, pandas and FastAPI.</p></section>
+<section data-p="home"><h2 id="how">How it works</h2><div class="grid">
+<div><h3>1. Extract</h3><p>Your CSV is read row by row.</p></div><div><h3>2. Transform</h3><p>Duplicates, bad dates and zero quantities are rejected with a reason.</p></div><div><h3>3. Load</h3><p>Clean rows go into a SQLite table.</p></div><div><h3>4. Analyse</h3><p>SQL finds revenue, top product, best day and top customer.</p></div><div><h3>5. Ask AI</h3><p>Ask in English or Tanglish. AI writes the SQL, the database answers.</p></div></div>
+<h2 id="features">Why we’re different</h2><div class="grid">
+<div><h3>SQL proof</h3><p>Open the query behind any story card and check the number yourself.</p></div><div><h3>Data health score</h3><p>See how much of your file can be trusted before you decide anything.</p></div><div><h3>Rejected rows list</h3><p>Know which CSV line failed and why, so you can fix it at the source.</p></div><div><h3>Risk check</h3><p>Find out if your revenue leans too heavily on one product.</p></div></div>
+<h2>Plans for your shop</h2><p>Launch pricing we’re planning. Online payment isn’t live yet, so write to us to try it.</p><div class="grid"><div><h3>Try</h3><div class="big">₹0</div><p>Upload, clean and see your dashboard.</p></div><div><h3>Shop</h3><div class="big">₹299/mo</div><p>Monthly reports and Excel export, set up with you.</p></div><div><h3>Business</h3><div class="big">₹999/mo</div><p>Multiple branches and a custom dashboard.</p></div></div><p><a class="btn" href="#contact">Ask about a plan</a></p>
+</section><section data-p="contact" id="contact"><h2>About Kanakku</h2><div class="grid"><div><h3>Project: Kanakku</h3><p>ETL pipeline with validation, SQL analytics, pivot tables and an AI query assistant.</p></div><div><h3>Skills used</h3><p>Python, pandas, NumPy, SQL, SQLite, FastAPI, JavaScript.</p></div></div><h2>Contact</h2><form class="contact" id="cf"><input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Email" aria-label="Email" required><textarea name="message" rows="3" placeholder="Message" aria-label="Message" required></textarea><button>Send message</button><p id="cmsg" role="status"></p></form></section>
+<footer style="display:flex;gap:20px;justify-content:center;font-size:2rem"><a href="mailto:ragunathsuresh2004@gmail.com" aria-label="Email us"><i class="fa-solid fa-envelope"></i></a><a href="https://www.linkedin.com/in/ragunath-s-8b586b268/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></footer>
+</main>
+<details id="ai" hidden><summary>Ask Pulse AI</summary><div class="chat">
+<p>Ask about your sales in English or Tanglish. Only column names and your question go to the AI.</p>
+<div class="row"><input type="text" id="q" aria-label="Question" placeholder="Yaaru adhigam vaanguna?"><button id="ask">Ask</button></div>
+<p id="aimsg" role="status"></p><div class="scroll" id="ans"></div><pre id="aisql" hidden></pre></div></details>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SAMPLE=`transaction_id,transaction_date,customer_name,product,quantity,unit_price
+T001,2026-12-01,Ravi,Laptop,2,45000
+T002,2026-12-01,Arun,Mouse,5,500
+T003,2026-12-02,Meena,Keyboard,3,1200
+T004,2026-12-02,,Monitor,2,8500
+T005,2026-12-03,Kumar,Laptop,1,45000
+T006,2026-12-03,Ravi,Mouse,4,500
+T006,2026-12-03,Ravi,Mouse,4,500
+T007,2026-12-04,Divya,Keyboard,2,1200
+T008,2026-12-04,Arun,Monitor,1,8500
+T009,invalid_date,Meena,Mouse,3,500
+T010,2026-12-05,Suresh,Laptop,0,45000
+T011,2026-12-05,Anu,Keyboard,2,1200`;
+let db,cards=[],i=0;
+function isoDate(s){
+  let m=s.match(/^(\d{4})-(\d\d?)-(\d\d?)$/),y,mo,d;
+  if(m)[,y,mo,d]=m;else{m=s.match(/^(\d\d?)[\/-](\d\d?)[\/-](\d{4})$/);if(!m)return null;[,d,mo,y]=m}
+  const t=new Date(Date.UTC(+y,mo-1,+d));
+  return t.getUTCMonth()==mo-1&&t.getUTCDate()==+d?t.toISOString().slice(0,10):null;
+}
+const title=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+function table(cols,rows){return rows.length?'<table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>':'<p>No rows.</p>'}
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+async function run(text){
+  try{
+    const p=Papa.parse(text.trim(),{header:true,skipEmptyLines:true,transformHeader:h=>h.trim().toLowerCase()});
+    const need=['transaction_id','transaction_date','customer_name','product','quantity','unit_price'];
+    const miss=need.filter(c=>!p.meta.fields.includes(c));
+    if(miss.length){$('msg').textContent='Add these columns to your CSV: '+miss.join(', ');return}
+    const SQL=await initSqlJs();db=new SQL.Database();
+    db.run('CREATE TABLE sales(transaction_id,transaction_date,customer_name,product,quantity REAL,unit_price REAL,total_revenue REAL)');
+    const seen=new Set(),bad=[];let filled=0,good=0;
+    p.data.forEach((r,n)=>{
+      const v=k=>String(r[k]??'').trim(),id=v('transaction_id'),date=isoDate(v('transaction_date'));
+      const num=k=>Number(v(k).replace(/[,₹]/g,'')),q=num('quantity'),pr=num('unit_price');
+      const why=!id?'Missing ID':seen.has(id)?'Duplicate':!date?'Invalid date':!v('product')?'Missing product':!(q>0)?'Invalid quantity':!(pr>0)?'Invalid price':'';
+      if(id)seen.add(id);
+      if(why){bad.push([n+2,id,why]);return}
+      if(!v('customer_name'))filled++;
+      db.run('INSERT INTO sales VALUES(?,?,?,?,?,?,?)',[id,date,title(v('customer_name')||'Unknown'),title(v('product')),q,pr,q*pr]);good++;
+    });
+    if(!good){$('msg').textContent='No valid rows found. Check dates (YYYY-MM-DD or DD/MM/YYYY), quantity and price.';$('out').hidden=true;return}
+    const one=s=>db.exec(s)[0].values[0];
+    const card=(label,sql,fmt)=>{const r=one(sql);const [big,note]=fmt(r);cards.push({label,sql,big,note})};
+    cards=[{label:'Data health score',big:Math.round(good/p.data.length*100)+'%',note:`${good} of ${p.data.length} rows are usable. ${bad.length} rejected, ${filled} missing names filled.`,sql:'-- Python/JS validation runs before SQL\nSELECT COUNT(*) FROM sales;'}];
+    card('Total revenue','SELECT SUM(total_revenue), COUNT(*) FROM sales',r=>[money(r[0]),`From ${r[1]} clean transactions.`]);
+    card('Star product','SELECT product, SUM(total_revenue) r FROM sales GROUP BY product ORDER BY r DESC LIMIT 1',r=>[r[0],money(r[1])+' in revenue.']);
+    card('Best day','SELECT transaction_date, SUM(total_revenue) r FROM sales GROUP BY 1 ORDER BY r DESC LIMIT 1',r=>[r[0],money(r[1])+' sold that day.']);
+    card('Top customer',"SELECT customer_name, SUM(total_revenue) r FROM sales WHERE customer_name<>'Unknown' GROUP BY 1 UNION ALL SELECT 'No named customer',0 ORDER BY r DESC LIMIT 1",r=>[r[0],money(r[1])+' spent.']);
+    card('Risk check','SELECT product, ROUND(100.0*SUM(total_revenue)/(SELECT SUM(total_revenue) FROM sales),1) s FROM sales GROUP BY 1 ORDER BY s DESC LIMIT 1',r=>[r[1]+'%',`of revenue depends on ${r[0]}.`+(r[1]>50?' That is a big risk if its sales drop.':'')]);
+    $('rej').innerHTML=table(['CSV line','ID','Reason'],bad);
+    const bp=db.exec('SELECT product,SUM(total_revenue) r FROM sales GROUP BY 1 ORDER BY r DESC')[0].values;
+    $('bars').innerHTML=bp.map(([p,r])=>`<div class="bar">${esc(p)}: ${money(r)}<i style="width:${r/bp[0][1]*100}%"></i></div>`).join('');
+    dash(bp,bad);
+    $('msg').textContent='';$('out').hidden=false;$('ans').innerHTML='';$('aisql').hidden=true;$('aimsg').textContent='';i=0;show();
+    location.hash='dash';
+  }catch(e){$('msg').textContent='Could not read this file: '+e.message}
+}
+function show(){const c=cards[i];$('story').innerHTML=`<strong>${esc(c.label)}</strong><div class="big">${esc(c.big)}</div><p>${esc(c.note)}</p>`;$('sql').textContent=c.sql;$('sql').hidden=true;$('count').textContent=`${i+1} of ${cards.length}`}
+const go=d=>{i=(i+d+cards.length)%cards.length;show()};
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('proof').onclick=()=>$('sql').hidden=!$('sql').hidden;
+$('demo').onclick=()=>run(SAMPLE);
+const read=async f=>{if(!f)return;if(!/\.xlsx$/i.test(f.name))return run(await f.text());
+  try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellNF:false,cellText:false});run(XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{dateNF:'yyyy-mm-dd'}))}catch{$('msg').textContent='Could not open this Excel file. Save it as CSV and try again.'}};
+$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+const dz=$('drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');read(e.dataTransfer.files[0])};
+const ME={name:'Ragunath S',email:'ragunathsuresh2004@gmail.com'};
+$('save').onclick=async()=>{
+  const c=cards[i],cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=cv.height=1080;
+  x.fillStyle='#fff';x.fillRect(0,0,1080,1080);x.strokeStyle='#12261f';x.lineWidth=8;x.strokeRect(40,40,1000,1000);
+  x.fillStyle='#12261f';x.font='600 48px sans-serif';x.fillText(c.label,100,180);
+  x.fillStyle='#0b6e4f';x.font='800 140px sans-serif';x.fillText(c.big,100,500,880);
+  x.fillStyle='#12261f';x.font='40px sans-serif';x.fillText(c.note,100,640,880);x.fillText('Kanakku',100,960);
+  cv.toBlob(async data=>{try{const dl=window.claude?await claude.use('downloads'):null;if(dl)await dl.save({filename:'kanakku-card.png',data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='kanakku-card.png';a.click()}}catch{}});
+};
+let rejected=[];
+const rows=s=>db.exec(s)[0]?.values||[];
+const bars=a=>{const m=Math.max(...a.map(x=>x[1]),1);return a.map(([k,v])=>`<div class="bar">${esc(k)}: ${esc(v.toLocaleString('en-IN'))}<i style="width:${v/m*100}%"></i></div>`).join('')};
+function dash(bp,bad){
+  rejected=bad;document.body.classList.add('data');
+  const [rev,n,units,avg,c]=rows('SELECT SUM(total_revenue),COUNT(*),SUM(quantity),AVG(total_revenue),COUNT(DISTINCT customer_name) FROM sales')[0];
+  $('kpi').innerHTML=[['Revenue',money(rev)],['Orders',n],['Units sold',units],['Average order',money(Math.round(avg))],['Customers',c],['Rejected rows',bad.length]].map(([k,v])=>`<div><h3>${k}</h3><div class="big">${esc(v)}</div></div>`).join('');
+  const d=rows('SELECT transaction_date,SUM(total_revenue) FROM sales GROUP BY 1 ORDER BY 1'),m=Math.max(...d.map(x=>x[1]));
+  const pts=d.map((x,i)=>[d.length>1?20+i*560/(d.length-1):300,170-x[1]/m*150]);
+  $('trend').innerHTML=`<svg class="line" viewBox="0 0 600 200" role="img" aria-label="Daily revenue"><polyline fill="none" stroke="#0b6e4f" stroke-width="3" points="${pts.join(' ')}"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="#0b6e4f"><title>${esc(d[i][0])}: ${money(d[i][1])}</title></circle>`).join('')}<text x="0" y="195">${esc(d[0][0])}</text><text x="600" y="195" text-anchor="end">${esc(d.at(-1)[0])}</text></svg>`;
+  const col=['#0b6e4f','#2743ff','#f2a900','#c92a3b','#7a3cff','#0891b2'];let at=0;
+  const sl=bp.map(([k,v],i)=>{const a=at;at+=v/rev*100;return{k,p:(v/rev*100).toFixed(1),c:col[i%6],s:`${col[i%6]} ${a}% ${at}%`}});
+  $('share').innerHTML=`<div class="donut" style="background:conic-gradient(${sl.map(x=>x.s)})"></div><div>${sl.map(x=>`<p style="color:${x.c}">● ${esc(x.k)} ${x.p}%</p>`).join('')}</div>`;
+  $('cust').innerHTML=bars(rows('SELECT customer_name,SUM(total_revenue) FROM sales GROUP BY 1 ORDER BY 2 DESC LIMIT 10'));
+  const why={};bad.forEach(b=>why[b[2]]=(why[b[2]]||0)+1);
+  $('why').innerHTML=bad.length?bars(Object.entries(why)):'<p>No errors found.</p>';
+  pivot();studio();$('cout').innerHTML='';$('wo').innerHTML='';
+}
+const dims=['product','customer_name','transaction_date'];
+$('pr').innerHTML=dims.map(x=>`<option>${x}</option>`).join('');
+$('pc').innerHTML='<option value="">none</option>'+$('pr').innerHTML;
+function pivot(){
+  if(!db)return;
+  const r=$('pr').value,c=$('pc').value,res=rows(`SELECT ${r},${c||"'Total'"},ROUND(${$('pa').value}(${$('pv').value}),2) FROM sales GROUP BY 1,2 ORDER BY 1,2`);
+  const cols=[...new Set(res.map(x=>x[1]))],map=new Map();
+  res.forEach(([a,b,v])=>{if(!map.has(a))map.set(a,{});map.get(a)[b]=v});
+  const nums=res.map(x=>x[2]),top=Math.max(...nums),sum=nums.reduce((a,b)=>a+b,0),add=$('pa').value!='AVG';
+  const tot=a=>Math.round(a.reduce((s,v)=>s+(v||0),0)*100)/100;
+  $('pt').innerHTML='<table><tr>'+[r,...cols,...(add?['Total']:[])].map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>'+[...map].map(([k,o])=>`<tr><th>${esc(k)}</th>`+cols.map(x=>o[x]==null?'<td></td>':`<td tabindex="0" data-n="${o[x]}" style="background:rgba(11,110,79,${o[x]/top*.35})">${o[x]}</td>`).join('')+(add?`<th>${tot(cols.map(x=>o[x]))}</th>`:'')+'</tr>').join('')+(add?'<tr><th>Total</th>'+cols.map(x=>`<th>${tot([...map.values()].map(o=>o[x]))}</th>`).join('')+`<th>${tot(nums)}</th></tr>`:'')+'</table>';
+  $('pt').onclick=e=>{const n=e.target.dataset.n;if(n)$('cell').textContent=add?`${n} is ${(n/sum*100).toFixed(1)}% of the total.`:`Average: ${n}`};
+}
+['pr','pc','pv','pa'].forEach(id=>$(id).onchange=pivot);
+$('wr').onclick=()=>{
+  const s=$('wq').value.trim().replace(/;$/,'');
+  try{if(!db)throw Error('Upload a file first.');if(!/^(select|with)\b/i.test(s))throw Error('Only SELECT queries run here.');const r=db.exec(s)[0];$('wo').innerHTML=r?table(r.columns,r.values.slice(0,200)):table([],[])}
+  catch(e){$('wo').textContent=e.message}
+};
+$('xl').onclick=async()=>{
+  if(!db)return;
+  const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+  const all=db.exec('SELECT * FROM sales')[0];add('Clean data',[all.columns,...all.values]);
+  add('Rejected',[['CSV line','ID','Reason'],...rejected]);
+  add('By product',[['Product','Revenue'],...rows('SELECT product,SUM(total_revenue) FROM sales GROUP BY 1')]);
+  const data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]),filename='kanakku-report.xlsx';
+  try{const dl=window.claude?await claude.use('downloads'):null;
+    if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch{}
+};
+let size=7;
+function studio(){
+  size=rows('SELECT COUNT(DISTINCT substr(transaction_date,1,7)) FROM sales')[0][0]>1?7:10;
+  const p=rows(`SELECT DISTINCT substr(transaction_date,1,${size}) FROM sales ORDER BY 1`).map(x=>x[0]);
+  $('per').innerHTML=p.map(x=>`<option>${x}</option>`).join('');$('per').value=p.at(-1);moved();
+}
+function moved(){
+  const now=$('per').value,before=$('per').options[$('per').selectedIndex-1]?.value;
+  if(!before){$('why2').textContent='Pick a later period to compare with the one before it.';$('moved').innerHTML='';return}
+  const f=v=>`SUM(CASE WHEN substr(transaction_date,1,${size})='${v}' THEN total_revenue ELSE 0 END)`;
+  const d=rows(`SELECT product,${f(now)},${f(before)} FROM sales GROUP BY 1`).map(([k,a,b])=>[k,a-b]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const t=d.reduce((s,x)=>s+x[1],0),m=Math.max(...d.map(x=>Math.abs(x[1])),1);
+  $('why2').innerHTML=`<div class="big">${t<0?'−':'+'}${money(Math.abs(t))}</div><p>${esc(now)} compared with ${esc(before)}. ${t==d[0][1]&&!t?'No change.':`Biggest mover: ${esc(d[0][0])}.`}</p>`;
+  $('moved').innerHTML=d.map(([k,v])=>`<div class="bar">${esc(k)}: ${v<0?'down':'up'} ${money(Math.abs(v))}<i style="width:${Math.abs(v)/m*100}%;background:${v<0?'var(--bad)':'var(--ok)'}"></i></div>`).join('');
+}
+$('per').onchange=moved;
+$('cgo').onclick=async()=>{
+  const q=$('cq').value.trim();if(!q)return;
+  const ai=window.claude?await claude.use('sample'):null;
+  if(!ai||!db){$('cmsg2').textContent=db?'AI charts work only on the Claude link.':'Upload a file first.';return}
+  $('cgo').disabled=true;$('cmsg2').textContent='Building…';$('cout').innerHTML='';
+  try{
+    const o=await ai.json('SQLite table sales(transaction_id, transaction_date YYYY-MM-DD, customer_name, product, quantity, unit_price, total_revenue). Reply only JSON {"title":"in the user\'s language","sql":"one SELECT returning exactly two columns: label, number"}. Request: '+q);
+    if(!/^\s*(select|with)\b/i.test(o.sql))throw 0;
+    const v=db.exec(o.sql)[0]?.values;
+    $('cout').innerHTML=`<h3>${esc(o.title)}</h3>`+(v?bars(v.slice(0,20)):'<p>No data for that.</p>')+`<pre>${esc(o.sql)}</pre>`;$('cmsg2').textContent='';
+  }catch{$('cmsg2').textContent='Could not build that chart. Try naming a product, customer or date.'}
+  $('cgo').disabled=false;
+};
+$('px').onclick=async()=>{
+  const t=$('pt').querySelector('table');if(!t)return;
+  const data=new Blob([XLSX.write(XLSX.utils.table_to_book(t,{raw:true}),{type:'array',bookType:'xlsx'})]),filename='kanakku-pivot.xlsx';
+  try{const dl=window.claude?await claude.use('downloads'):null;if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch{}
+};
+const WORDS=`Home|முகப்பு|ഹോം|होम|ಮುಖಪುಟ|హోమ్
+Upload|பதிவேற்று|അപ്‌ലോഡ്|अपलोड|ಅಪ್‌ಲೋಡ್|అప్‌లోడ్
+Dashboard|டாஷ்போர்டு|ഡാഷ്ബോർഡ്|डैशबोर्ड|ಡ್ಯಾಶ್‌ಬೋರ್ಡ್|డాష్‌బోర్డ్
+Studio|ஸ்டுடியோ|സ്റ്റുഡിയോ|स्टूडियो|ಸ್ಟುಡಿಯೋ|స్టూడియో
+Analyse|ஆய்வு|വിശകലനം|विश्लेषण|ವಿಶ್ಲೇಷಣೆ|విశ్లేషణ
+Errors|பிழைகள்|പിശകുകൾ|त्रुटियाँ|ದೋಷಗಳು|లోపాలు
+Contact|தொடர்பு|ബന്ധപ്പെടുക|संपर्क|ಸಂಪರ್ಕ|సంప్రదించండి
+Your sales file is messy. That’s okay.|உங்கள் விற்பனைக் கோப்பு குழப்பமாக உள்ளதா? பரவாயில்லை.|നിങ്ങളുടെ സെയിൽസ് ഫയൽ അലങ്കോലമാണോ? സാരമില്ല.|आपकी बिक्री फ़ाइल बिखरी हुई है? कोई बात नहीं।|ನಿಮ್ಮ ಮಾರಾಟ ಫೈಲ್ ಅಸ್ತವ್ಯಸ್ತವಾಗಿದೆಯೇ? ಪರವಾಗಿಲ್ಲ.|మీ అమ్మకాల ఫైల్ గందరగోళంగా ఉందా? పర్వాలేదు.
+Check my sales file|என் விற்பனைக் கோப்பைச் சரிபார்|എന്റെ ഫയൽ പരിശോധിക്കൂ|मेरी फ़ाइल जाँचें|ನನ್ನ ಫೈಲ್ ಪರಿಶೀಲಿಸಿ|నా ఫైల్ తనిఖీ చేయండి
+Choose CSV or Excel|CSV அல்லது Excel தேர்வு செய்|CSV അല്ലെങ്കിൽ Excel തിരഞ്ഞെടുക്കൂ|CSV या Excel चुनें|CSV ಅಥವಾ Excel ಆಯ್ಕೆಮಾಡಿ|CSV లేదా Excel ఎంచుకోండి
+Try sample data|மாதிரித் தரவை முயற்சி செய்|സാമ്പിൾ ഡാറ്റ പരീക്ഷിക്കൂ|नमूना डेटा आज़माएँ|ಮಾದರಿ ಡೇಟಾ ಪ್ರಯತ್ನಿಸಿ|నమూనా డేటా ప్రయత్నించండి
+How it works|இது எப்படி வேலை செய்கிறது|ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു|यह कैसे काम करता है|ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ|ఇది ఎలా పనిచేస్తుంది
+Pivot table|பிவட் அட்டவணை|പിവറ്റ് ടേബിൾ|पिवट टेबल|ಪಿವಟ್ ಕೋಷ್ಟಕ|పివట్ పట్టిక
+What changed?|என்ன மாறியது?|എന്ത് മാറി?|क्या बदला?|ಏನು ಬದಲಾಯಿತು?|ఏమి మారింది?
+Ask for any chart|எந்த விளக்கப்படமும் கேளுங்கள்|ഏത് ചാർട്ടും ചോദിക്കൂ|कोई भी चार्ट माँगें|ಯಾವುದೇ ಚಾರ್ಟ್ ಕೇಳಿ|ఏ చార్ట్ అయినా అడగండి
+Send message|செய்தி அனுப்பு|സന്ദേശം അയയ്ക്കൂ|संदेश भेजें|ಸಂದೇಶ ಕಳುಹಿಸಿ|సందేశం పంపండి`.split('\n').map(l=>l.split('|'));
+const orig=new Map();
+const SKIP='script,style,select,table,pre,.logo,[role=status],#story,#kpi,#trend,#bars,#share,#cust,#why,#why2,#moved,#cout,#rej,#pt,#wo,#ans';
+const done={};let lang=0;
+async function setLang(n){
+  lang=n;orig.forEach((en,t)=>t.nodeValue=en);
+  $('lang').value=n;try{localStorage.setItem('lang',n)}catch{}
+  if(!n)return;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),rest=[];
+  for(let t;(t=w.nextNode());){
+    const en=t.nodeValue.trim();
+    if(!/[a-z]/i.test(en)||t.parentElement.closest(SKIP))continue;
+    orig.set(t,t.nodeValue);
+    const word=WORDS.find(r=>r[0]===en)?.[n]??done[n+en];
+    if(word)t.nodeValue=word;else rest.push([t,en]);
+  }
+  const ai=window.claude?await claude.use('sample'):null;
+  if(!ai)return;
+  const name=['','Tamil','Malayalam','Hindi','Kannada','Telugu'][n];
+  for(let k=0;k<rest.length&&lang===n;k+=20){
+    const part=rest.slice(k,k+20);
+    try{
+      const out=await ai.json(`Translate each string into simple everyday ${name}. Keep column names and product names unchanged. Reply only a JSON array of ${part.length} strings: `+JSON.stringify(part.map(x=>x[1])));
+      part.forEach(([t,en],j)=>{if(typeof out[j]!=='string')return;done[n+en]=out[j];if(lang===n)t.nodeValue=out[j]});
+    }catch{break}
+  }
+}
+$('lang').onchange=e=>setLang(+e.target.value);
+try{const n=+localStorage.getItem('lang');if(n>0&&n<6)setLang(n)}catch{}
+function route(){
+  const all=[...document.querySelectorAll('[data-p]')],h=location.hash.slice(1),p=all.some(s=>s.dataset.p==h)?h:'home';
+  all.forEach(s=>s.hidden=s.dataset.p!=p);scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+$('cf').onsubmit=async e=>{
+  e.preventDefault();
+  try{const r=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});if(!r.ok)throw 0;e.target.reset();$('cmsg').textContent='Message saved.'}
+  catch{const f=new FormData(e.target),a=document.createElement('a');a.href='mailto:'+ME.email+'?subject='+encodeURIComponent('Kanakku enquiry from '+f.get('name'))+'&body='+encodeURIComponent(f.get('message')+'\n\nReply to: '+f.get('email'));a.textContent='Open your email app to send this';$('cmsg').replaceChildren(a)}
+};
+(async()=>{
+  const dl=window.claude?await claude.use('downloads'):null;
+  if(dl){$('dl').hidden=false;$('dl').onclick=()=>dl.save({filename:'sales.csv',data:SAMPLE}).catch(()=>$('msg').textContent='Download cancelled.')}
+})();
+(async()=>{
+  const sample=window.claude?await claude.use('sample'):null;
+  if(!sample)return;
+  $('ai').hidden=false;
+  $('ask').onclick=async()=>{
+    const q=$('q').value.trim();if(!q)return;
+    if(!db)await run(SAMPLE);
+    $('ask').disabled=true;$('aimsg').textContent='Writing SQL…';$('ans').innerHTML='';$('aisql').hidden=true;
+    try{
+      const {text}=await sample('SQLite table sales(transaction_id, transaction_date YYYY-MM-DD, customer_name, product, quantity, unit_price, total_revenue). Reply with one SELECT query only, no explanation. Question: '+q);
+      const sql=text.replace(/```(sql)?/gi,'').trim().replace(/;\s*$/,'');
+      if(!/^(select|with)\b/i.test(sql)||sql.includes(';'))throw Error('Ask a question about the sales data.');
+      $('aisql').textContent=sql;$('aisql').hidden=false;
+      const r=db.exec(sql)[0];$('ans').innerHTML=r?table(r.columns,r.values.slice(0,100)):table([],[]);$('aimsg').textContent='';
+    }catch(e){$('aimsg').textContent='Could not answer: '+(e.message||e.code)+' Try rewording the question.'}
+    $('ask').disabled=false;
+  };
+})();
+</script></body></html>
