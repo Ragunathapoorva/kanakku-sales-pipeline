@@ -167,9 +167,9 @@ Planned deployment architecture:
 
 ## Author
 
-**Ragunath S**
+**Ragunath S** 
 
-Information Technology Graduate | Aspiring Data Engineer | Full Stack Developer
+Information Technology Graduate | Aspiring Data Engineer & AI/ML engineer | Full Stack Developer
 
 GitHub: https://github.com/Ragunathapoorva
 
